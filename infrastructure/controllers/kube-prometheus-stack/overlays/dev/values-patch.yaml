@@ -12,4 +12,3 @@ alertmanager:
 grafana:
   ingress:
     enabled: false
-
