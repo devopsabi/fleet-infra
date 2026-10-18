@@ -5,7 +5,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 1h
-  url: [prometheus-community.github.io](https://prometheus-community.github.io/helm-charts)
+  url: https://prometheus-community.github.io/helm-charts
 ---
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: HelmRepository
@@ -14,7 +14,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 1h
-  url: [grafana.github.io](https://grafana.github.io/helm-charts)
+  url: https://grafana.github.io/helm-charts
 ---
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: HelmRepository
@@ -23,4 +23,4 @@ metadata:
   namespace: flux-system
 spec:
   interval: 1h
-  url: [charts.jetstack.io](https://charts.jetstack.io)
+  url: https://charts.jetstack.io
