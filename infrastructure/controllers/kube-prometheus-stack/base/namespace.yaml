@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+  labels:
+    pod-security.kubernetes.io/enforce: privileged   # prometheus-node-exporter needs host access
+    goldilocks.fairwinds.com/enabled: "true"

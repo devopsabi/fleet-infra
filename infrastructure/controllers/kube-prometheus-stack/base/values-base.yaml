@@ -1,0 +1,45 @@
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    scrapeInterval: 30s
+    evaluationInterval: 30s
+    resources:
+      requests: { cpu: 200m, memory: 512Mi }
+    storageSpec: {}          # overlay decides volumeClaimTemplate or emptyDir
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: prometheus
+  serviceMonitorSelectorNilUsesHelmValues: false   # discover ServiceMonitors cluster-wide
+  podMonitorSelectorNilUsesHelmValues: false
+  ruleSelectorNilUsesHelmValues: false
+
+alertmanager:
+  enabled: true
+  alertmanagerSpec:
+    resources:
+      requests: { cpu: 50m, memory: 128Mi }
+
+grafana:
+  enabled: true
+  defaultDashboardsEnabled: true
+  sidecar:
+    dashboards: { enabled: true, searchNamespace: ALL }
+    datasources: { enabled: true, searchNamespace: ALL }
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+
+kubeStateMetrics:
+  enabled: true
+
+nodeExporter:
+  enabled: true
+
+prometheusOperator:
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+
