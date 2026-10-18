@@ -1,12 +1,31 @@
+#apiVersion: kustomize.config.k8s.io/v1beta1
+#kind: Kustomization
+#namespace: apps-dev
+#resources:
+#- ../../base/busybox
+#patches:
+#- path: patch-replicas.yaml
+#- path: patch-resources.yaml
+#- path: configmap-patch.yaml
+#  target:
+#    kind: ConfigMap
+#    name: busybox-config
+
+# apps/overlays/dev/kustomization.yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: apps-dev
 resources:
   - ../../base/busybox
+  - ../../base/frontend-server:
+generatorOptions:
+  disableNameSuffixHash: true
+configMapGenerator:
+  - name: busybox-config
+    behavior: replace
+    envs:
+      - busybox.env
 patches:
-  - path: patch-replicas.yaml
-  - path: patch-resources.yaml
-  - path: configmap-patch.yaml
-    target:
-      kind: ConfigMap
-      name: busybox-config
+  - path: patch-busybox-replicas.yaml
+  - path: patch-busybox-resources.yaml
+
