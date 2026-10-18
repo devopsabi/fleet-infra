@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: busybox-config
+data:
+  GREETING: "hello from base"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: busybox-index
+data:
+  index.html: |
+    <!doctype html><html><body><h1>busybox</h1></body></html>

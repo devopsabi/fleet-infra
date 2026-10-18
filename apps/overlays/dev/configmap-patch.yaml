@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: busybox-config
+data:
+  GREETING: "hello from dev"
+  LOG_LEVEL: "debug"
