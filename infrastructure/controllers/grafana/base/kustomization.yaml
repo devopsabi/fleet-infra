@@ -6,8 +6,3 @@ resources:
   - helmrepository.yaml
 generatorOptions:
   disableNameSuffixHash: true
-configMapGenerator:
-  - name: grafana-values
-    namespace: monitoring
-    files:
-      - values.yaml=values-base.yaml
