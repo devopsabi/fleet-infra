@@ -3,6 +3,5 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - helmrelease.yaml
-  - helmrepository.yaml
 generatorOptions:
   disableNameSuffixHash: true
