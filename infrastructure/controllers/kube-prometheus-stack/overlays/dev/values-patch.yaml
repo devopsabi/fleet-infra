@@ -1,0 +1,15 @@
+prometheus:
+  prometheusSpec:
+    retention: 24h
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits: { cpu: 500m, memory: 1Gi }
+    storageSpec:
+      emptyDir: {}
+alertmanager:
+  alertmanagerSpec:
+    replicas: 1
+grafana:
+  ingress:
+    enabled: false
+
