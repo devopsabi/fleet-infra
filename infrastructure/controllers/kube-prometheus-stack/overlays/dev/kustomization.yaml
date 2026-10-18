@@ -11,4 +11,4 @@ configMapGenerator:
     namespace: monitoring
     behavior: replace          # ← replaces the base's generated ConfigMap
     files:
-      - values.yaml=values.yaml
+      - values.yaml=values-patch.yaml
