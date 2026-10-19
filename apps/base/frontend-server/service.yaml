@@ -7,7 +7,7 @@ metadata:
     app.kubernetes.io/name: frontend
     app.kubernetes.io/part-of: apps
 spec:
-  type: None # If your Service is configured as a Headless Service (often used for StatefulSets or custom service discovery where clusterIP: None)
+  #type: None # If your Service is configured as a Headless Service (often used for StatefulSets or custom service discovery where clusterIP: None)
   selector:
     app.kubernetes.io/name: frontend
   ports:
