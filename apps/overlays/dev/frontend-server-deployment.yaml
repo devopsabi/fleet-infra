@@ -1,4 +1,13 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-server
+  namespace: frontend
+spec:
+  replicas: 1
+  template:
+    metadata:
     spec:
       containers:
         - name: frontend-server
-          image: devopsabi/frontend-server:02
+          image: devopsabi/frontend-server:01
