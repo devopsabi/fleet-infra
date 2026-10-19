@@ -22,6 +22,7 @@ generatorOptions:
 configMapGenerator:
   - name: busybox-config
     namespace: apps-dev
+    behavior: replace
     envs:
       - busybox.env
 patches:
