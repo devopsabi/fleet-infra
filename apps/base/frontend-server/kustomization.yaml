@@ -7,4 +7,5 @@ resources:
 labels:
   - includeSelectors: false
     pairs:
+      owner: platform-team
       app.kubernetes.io/managed: "flux"
