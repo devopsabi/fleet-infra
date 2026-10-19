@@ -2,9 +2,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: busybox
-  labels:
-    app.kubernetes.io/name: busybox
-    app.kubernetes.io/part-of: apps
 spec:
   replicas: 1
   selector:
