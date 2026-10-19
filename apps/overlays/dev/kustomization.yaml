@@ -17,7 +17,7 @@ kind: Kustomization
 namespace: apps-dev
 resources:
   - ../../base/busybox
-  - ../../base/frontend-server:
+  - ../../base/frontend-server
 generatorOptions:
   disableNameSuffixHash: true
 configMapGenerator:
