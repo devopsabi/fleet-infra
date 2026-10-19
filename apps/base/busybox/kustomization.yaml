@@ -4,6 +4,7 @@ resources:
   - configmap.yaml
   - deployment.yaml
   - service.yaml
+#  - busybox-index.yaml
 labels:
   - includeSelectors: true
     includeTemplates: true

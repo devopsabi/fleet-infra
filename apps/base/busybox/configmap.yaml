@@ -2,6 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: busybox-config
+  namespace: apps-dev
 data:
   GREETING: "hello from base"
 ---
@@ -9,6 +10,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: busybox-index
+  namespace: apps-dev
 data:
   index.html: |
     <!doctype html><html><body><h1>busybox</h1></body></html>
