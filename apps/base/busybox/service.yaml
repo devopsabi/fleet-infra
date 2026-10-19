@@ -5,6 +5,7 @@ metadata:
   name: busybox
   labels:
     app.kubernetes.io/name: busybox
+    app.kubernetes.io/part-of: apps
 spec:
   type: ClusterIP
   selector:
