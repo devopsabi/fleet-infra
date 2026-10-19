@@ -6,4 +6,7 @@ resources:
   - deployment.yaml
   - service.yaml
 labels:
-  app.kubernetes.io/managed-by: flux
+  - includeSelectors: true
+    includeTemplates: true
+    pairs:
+      app.kubernetes.io/managed: "flux"
