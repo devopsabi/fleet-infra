@@ -7,8 +7,8 @@ resources:
 configMapGenerator:
 - name: fluent-bit-sidecar-config
   files:
-  - fluent-bit.conf
   - parsers.conf
+  - fluent-bit.conf
 labels:
   - includeSelectors: false
     pairs:
