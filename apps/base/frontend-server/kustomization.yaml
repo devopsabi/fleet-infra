@@ -4,6 +4,10 @@ namespace: frontend
 resources:
   - deployment.yaml
   - service.yaml
+configMapGenerator:
+- name: fluent-bit-sidecar-config
+  files:
+  - fluent-bit.conf
 labels:
   - includeSelectors: false
     pairs:
