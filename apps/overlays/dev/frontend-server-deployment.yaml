@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: frontend-server
-          image: devopsabi/frontend-server:02
+          image: devopsabi/frontend-server:04
           ports:
             - name: http
               containerPort: 8080
