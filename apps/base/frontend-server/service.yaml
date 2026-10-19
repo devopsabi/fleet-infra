@@ -2,14 +2,14 @@ apiVersion: v1
 kind: Service
 namespace: frontend
 metadata:
-  name: frontend
+  name: frontend-server
   labels:
-    app.kubernetes.io/name: frontend
+    app.kubernetes.io/name: frontend-server
     app.kubernetes.io/part-of: apps
 spec:
   type: ClusterIP
   selector:
-    app.kubernetes.io/name: frontend
+    app.kubernetes.io/name: frontend-server
   ports:
     - name: http
       port: 80
