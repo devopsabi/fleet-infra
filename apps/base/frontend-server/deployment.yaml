@@ -13,10 +13,6 @@ spec:
       labels:
         app.kubernetes.io/name: frontend-server
     spec:
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 65534
-        fsGroup: 65534
       containers:
         - name: frontend-server
           image: devopsabi/frontend-server:01
