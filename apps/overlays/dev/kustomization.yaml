@@ -23,6 +23,8 @@ configMapGenerator:
   - name: busybox-config
     namespace: apps-dev
     behavior: replace
+    files:
+      - busybox.env
     envs:
       - busybox.env
 patches:
