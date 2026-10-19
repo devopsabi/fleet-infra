@@ -43,9 +43,9 @@ spec:
           - name: config-volume
             mountPath: /fluent-bit/etc/
 # Volume
-    volumes:
-       - name: shared-logs
-         emptyDir: {}
-       - name: config-volume
-         configMap:
-           name: fluent-bit-sidecar-config
+      volumes:
+        - name: shared-logs
+          emptyDir: {}
+        - name: config-volume
+          configMap:
+            name: fluent-bit-sidecar-config
