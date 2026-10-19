@@ -1,4 +1,4 @@
-apiVersion: apps/v1
+apiVersion: app/v1
 kind: Deployment
 metadata:
   name: frontend-server
@@ -7,11 +7,11 @@ spec:
   replicas: 1
   selector:
     matchLabels:
-      apps.kubernetes.io/name: frontend-server
+      app.kubernetes.io/name: frontend-server
   template:
     metadata:
       labels:
-        apps.kubernetes.io/name: frontend-server
+        app.kubernetes.io/name: frontend-server
     spec:
       containers:
         - name: frontend-server
@@ -35,7 +35,7 @@ spec:
               memory: 32Mi
           volumeMounts:
           - name: shared-logs
-            mountPath: /apps/logs
+            mountPath: /app/logs
             readOnly: true
           - name: config-volume
             mountPath: /fluent-bit/etc/
