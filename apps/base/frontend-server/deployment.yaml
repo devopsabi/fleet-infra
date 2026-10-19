@@ -1,4 +1,4 @@
-apiVersion: appss/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: frontend-server
@@ -19,9 +19,6 @@ spec:
           ports:
             - name: http
               containerPort: 8080
-          volumeMounts:
-            - name: shared-logs
-              mountPath: /apps/logs
 # --- Fluent Bit Sidecar Container ---
         - name: fluent-bit-sidecar
           image: fluent/fluent-bit:3.0.0
