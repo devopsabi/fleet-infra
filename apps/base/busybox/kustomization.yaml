@@ -8,7 +8,6 @@ resources:
 #  - busybox-index.yaml
 labels:
   - includeSelectors: false # metadata.labels only, never the selector
-    includeTemplates: true
     pairs:
       owner: platform-team
       app.kubernetes.io/managed: "flux"
