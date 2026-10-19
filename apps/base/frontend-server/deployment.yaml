@@ -19,3 +19,26 @@ spec:
           ports:
             - name: http
               containerPort: 8080
+          volumeMounts:
+            - name: shared-logs
+              mountPath: /app/logs
+# --- Fluent Bit Sidecar Container ---
+        - name: fluent-bit-sidecar
+          image: fluent/fluent-bit:3.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+          - containerPort: 2020
+            name: http
+          resources:
+            limits:
+              cpu: 100m
+              memory: 128Mi
+            requests:
+              cpu: 25m
+              memory: 32Mi
+          volumeMounts:
+          - name: shared-logs
+            mountPath: /app/logs
+            readOnly: true
+          - name: config-volume
+            mountPath: /fluent-bit/etc/
