@@ -22,14 +22,10 @@ generatorOptions:
   disableNameSuffixHash: true
 configMapGenerator:
   - name: busybox-config
-    behavior: replace
-    envs:
-      - busybox.env
-  - name: app2-config
     namespace: app2-dev
     behavior: replace
     envs:
-      - app2.env
+      - busybox.env
 patches:
   - path: patch-busybox-replicas.yaml
   - path: patch-busybox-resources.yaml
