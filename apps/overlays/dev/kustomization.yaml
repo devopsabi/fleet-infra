@@ -16,6 +16,7 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - ../../base/busybox
+  - busybox-index.yaml
   - ../../base/frontend-server
 generatorOptions:
   disableNameSuffixHash: true
