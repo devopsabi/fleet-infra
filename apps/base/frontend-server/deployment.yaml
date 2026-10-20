@@ -17,7 +17,7 @@ spec:
       initContainers:
       - name: seed-logs
         image: busybox:latest
-        command: ['sh', '-c', echo "testing.." > /tmp/log.txt ]
+        command: ['sh', '-c', 'echo "testing.." > /tmp/log.txt' ]
         volumeMounts:
         - name: shared-logs
           mountPath: /var/logs
