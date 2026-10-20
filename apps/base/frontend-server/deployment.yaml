@@ -13,6 +13,14 @@ spec:
       labels:
         app.kubernetes.io/name: frontend-server
     spec:
+      # --- Init Container runs before app & sidecar to seed files ---
+      initContainers:
+      - name: seed-logs
+        image: busybox:latest
+        command: ['sh', '-c', 'mkdir -p /var/logs  && echo "Starting log file created" > /var/logs/app-bereich.log']
+        volumeMounts:
+        - name: shared-logs
+          mountPath: /var/logs
       containers:
         - name: frontend-server
           image: devopsabi/frontend-server:01
