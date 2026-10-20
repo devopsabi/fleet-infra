@@ -17,7 +17,7 @@ spec:
       initContainers:
       - name: seed-logs
         image: busybox:latest
-        command: ['sh', '-c', 'mkdir -p /var/logs  && echo "Starting log file created" > /var/logs/app-bereich-k8s.log']
+        command: ['sh', '-c', echo "testing.." > /tmp/log.txt ]
         volumeMounts:
         - name: shared-logs
           mountPath: /var/logs
