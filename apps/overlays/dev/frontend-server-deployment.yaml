@@ -24,7 +24,7 @@ spec:
               mountPath: /apps/logs
 # --- Fluent Bit Sidecar Container ---
         - name: fluent-bit-sidecar
-          image: fluent/fluent-bit:3.0.0
+          image: fluent/fluent-bit:5.0.11
           imagePullPolicy: IfNotPresent
           ports:
           - containerPort: 2020
