@@ -35,7 +35,7 @@ spec:
               memory: 32Mi
           volumeMounts:
           - name: shared-logs
-            mountPath: /app/logs
+            mountPath: /var/logs
             readOnly: true
           - name: config-volume
             mountPath: /fluent-bit/etc/
