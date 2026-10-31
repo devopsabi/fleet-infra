@@ -4,3 +4,5 @@ resources:
   - validate-owner-label.yaml
   - generate-configmap.yaml
   - mutate-env-label.yaml
+generatorOptions:
+  disableNameSuffixHash: true
