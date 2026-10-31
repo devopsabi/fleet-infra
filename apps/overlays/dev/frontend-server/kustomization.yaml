@@ -28,5 +28,3 @@ configMapGenerator:
 patches:
   - path: patch-busybox-replicas.yaml
   - path: patch-busybox-resources.yaml
-  - path: frontend-server-deployment.yaml
-
