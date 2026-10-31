@@ -1,0 +1,29 @@
+# GitRepository + Kustomization pointing to dev repo
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: frontend-server
+  namespace: frontend
+spec:
+  interval: 5m
+  url: git@github.com:devopsabi/frontend-server.git
+  ref:
+    branch: main
+  secretRef:
+    name: frontend-server-deploy-key   # read-only deploy key
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: frontend-server
+  namespace: frontend
+spec:
+  interval: 10m
+  path: ../../overlays/dev/frontend-server/
+  prune: true
+  wait: true
+  timeout: 3m
+  serviceAccountName: frontend-team   # impersonation: limits what devs can deploy
+  sourceRef:
+    kind: GitRepository
+    name: frontend-server
