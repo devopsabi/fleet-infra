@@ -1,0 +1,21 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-owner-label
+spec:
+  validationFailureAction: Enforce # Blocks the request if violated
+  rules:
+  - name: check-for-owner-label
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+          namespaces:
+          - default
+    validate:
+      message: "Pods in the default namespace must have an 'owner' label."
+      pattern:
+        metadata:
+          labels:
+            owner: "?*"

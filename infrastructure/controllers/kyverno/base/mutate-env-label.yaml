@@ -1,0 +1,19 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: add-prod-environment-label
+spec:
+  rules:
+  - name: mutate-deployment-labels
+    match:
+      any:
+      - resources:
+          kinds:
+          - Deployment
+          namespaces:
+          - prod
+    mutate:
+      patchesJson6902: |-
+        - op: add
+          path: /metadata/labels/environment
+          value: production

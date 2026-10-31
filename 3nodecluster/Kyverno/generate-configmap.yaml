@@ -1,0 +1,21 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: generate-team-configmap
+spec:
+  rules:
+  - name: generate-cm
+    match:
+      any:
+      - resources:
+          kinds:
+          - Namespace
+    generate:
+      apiVersion: v1
+      kind: ConfigMap
+      name: team-config
+      namespace: "{{request.object.metadata.name}}"
+      synchronize: true
+      data:
+        data:
+          notification-channel: "#devops-alerts"

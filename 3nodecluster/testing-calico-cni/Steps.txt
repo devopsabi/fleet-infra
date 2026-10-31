@@ -1,0 +1,354 @@
+- Create the cluster:
+kind create cluster --name netpolicy-lab --config kind-config.yaml
+
+- Install the Calico CNI operator and custom resources:
+kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.28.0/manifests/tigera-operator.yaml
+kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.28.0/manifests/custom-resources.yaml
+
+Wait until all Calico system pods are running (this may take a minute or two):
+kubectl get pods -n calico-system --watch
+
+
+
+Step 2: Set Up the Lab Environment
+In this exercise, you will create a namespace called secure-lab with three pods:
+
+frontend: Represents a web-facing service.
+
+backend: Represents an internal API service that should only be reachable by the frontend.
+
+db: Represents a database that should only be reachable by the backend.
+
+attacker: A rogue pod in the same namespace to test what shouldn't be allowed.
+
+Create the namespace and label it:
+
+
+
+Deploy the pods:
+
+cat <<EOF | kubectl apply -n secure-lab -f -
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend
+  labels:
+    app: frontend
+spec:
+  containers:
+  - name: web
+    image: nicolaka/netshoot
+    command: ["sleep", "infinity"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: backend
+  labels:
+    app: backend
+spec:
+  containers:
+  - name: api
+    image: nicolaka/netshoot
+    command: ["sleep", "infinity"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: db
+  labels:
+    app: db
+spec:
+  containers:
+  - name: database
+    image: nicolaka/netshoot
+    command: ["sleep", "infinity"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: attacker
+  labels:
+    app: attacker
+spec:
+  containers:
+  - name: rogue
+    image: nicolaka/netshoot
+    command: ["sleep", "infinity"]
+EOF
+
+Verify all pods are running:
+
+kubectl get pods -n secure-lab -o wide
+
+Step 3: Test Baseline Connectivity (Before Network Policies)
+By default, Kubernetes clusters have a "default allow" policy. Any pod can talk to any other pod across the cluster.
+
+Test if the attacker can reach the backend:
+
+
+kubectl exec -it attacker -n secure-lab -- nc -zv backend 80
+
+
+(Note: nc might fail to connect if port 80 isn't actively listening, but you can test TCP reachability using nc -zvw3 backend 80 or simply test ICMP/DNS, or better yet, run a quick listener on the backend if needed. Alternatively, use nc to check port openness. Let's use nc -zvw2 backend 80 or check connectivity via curl / nc on a port like 8080).
+
+Let's test with a common port or check TCP handshake:
+
+Bash
+# Start a simple listener on backend on port 8080 (in another terminal or background, or just test TCP connection)
+kubectl exec -it backend -n secure-lab -- nc -l -p 8080 &
+Now test from attacker:
+
+Bash
+kubectl exec -it attacker -n secure-lab -- nc -zvw2 backend 8080
+Result: You should see a successful connection (succeeded! or Connected to backend).
+
+Step 4: The Challenge (Apply Network Policies)
+Your goal is to write Network Policies in the secure-lab namespace to enforce the following rules:
+
+Default Deny Ingress: Isolate the namespace (or specific pods) so that all incoming traffic is blocked by default.
+
+Backend Protection: Allow only pods labeled app: frontend to connect to the backend pod on port 8080. (This means attacker should be blocked).
+
+Database Protection: Allow only pods labeled app: backend to connect to the db pod on port 8080. (This means both frontend and attacker should be blocked from reaching db directly).
+
+
+
+
+
+
+Here is the complete solution to enforce the network security rules for your lab.
+
+You can apply all three policies at once using a single multi-document YAML file.
+
+Step 1: Apply the Network Policies
+Save the following manifest as network-policies.yaml and apply it to your secure-lab namespace:
+
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: secure-lab
+spec:
+  # Selects ALL pods in the namespace
+  podSelector: {}
+  policyTypes:
+  - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend-to-backend
+  namespace: secure-lab
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: frontend
+    ports:
+    - protocol: TCP
+      port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-backend-to-db
+  namespace: secure-lab
+spec:
+  podSelector:
+    matchLabels:
+      app: db
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: backend
+    ports:
+    - protocol: TCP
+      port: 8080
+
+
+Apply it using:
+
+Bash
+kubectl apply -f network-policies.yaml
+
+
+
+Step 2: Test Your Rules
+To verify that the network policies are working, make sure you have a listener running on port 8080 inside both the backend and db pods:
+
+
+# Start listeners in the background inside backend and db
+kubectl exec -it backend -n secure-lab -- nc -l -p 8080 &
+kubectl exec -it db -n secure-lab -- nc -l -p 8080 &
+
+
+Now, test the connectivity scenarios:
+
+Test 1: Frontend to Backend (Should SUCCEED)
+
+
+kubectl exec -it frontend -n secure-lab -- nc -zvw2 backend 8080
+
+Test 2: Attacker to Backend (Should FAIL / TIMEOUT)
+
+kubectl exec -it attacker -n secure-lab -- nc -zvw2 backend 8080
+
+Expected result: Connection times out or is refused (blocked by default deny + strict allow list).
+
+
+Test 3: Frontend to DB (Should FAIL / TIMEOUT)
+Even though frontend can talk to backend, it should not be allowed to talk directly to the database:
+
+
+kubectl exec -it frontend -n secure-lab -- nc -zvw2 db 8080
+
+Expected result: Connection times out.
+
+Test 4: Backend to DB (Should SUCCEED)
+
+
+kubectl exec -it backend -n secure-lab -- nc -zvw2 db 8080
+
+
+By default, Kubernetes Network Policies only restrict Ingress (incoming) traffic. However, you can also use them to control Egress (outgoing) traffic. This is crucial for security compliance, preventing data exfiltration, and limiting what external services or other namespaces your pods can talk to.
+
+Let's expand your lab to cover two common egress use cases:
+
+Restricting Egress to an External Public IP (e.g., allowing a pod to reach a specific external API while blocking general internet access).
+
+Cross-Namespace Egress (e.g., allowing pods in secure-lab to send logs to a central logging namespace).
+
+Part 1: Egress to an External Public IP
+By default, if you don't define an egress policy, all egress traffic is allowed. If you want to lock down outgoing traffic, you typically create a default-deny-egress policy and then explicitly whitelist approved destinations (such as public IP ranges via CIDR blocks or specific DNS/ports).
+
+Note: If your pods need to resolve hostnames (like api.example.com), remember that you must also allow egress to your cluster's DNS server (kube-dns on port 53), otherwise hostname resolution will fail!
+
+The Policy Manifest
+Save this as egress-external-policy.yaml:
+
+
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-egress
+  namespace: secure-lab
+spec:
+  podSelector:
+    matchLabels:
+      app: frontend
+  policyTypes:
+  - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend-external-access
+  namespace: secure-lab
+spec:
+  podSelector:
+    matchLabels:
+      app: frontend
+  policyTypes:
+  - Egress
+  egress:
+  # 1. Allow DNS resolution (so frontend can resolve external hostnames)
+  - to:
+    - namespaceSelector: {}
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53
+  # 2. Allow outbound traffic to a specific external IP (e.g., Google DNS 8.8.8.8 for testing) on HTTPS (port 443)
+  - to:
+    - ipBlock:
+        cidr: 8.8.8.8/32
+    ports:
+    - protocol: TCP
+      port: 443
+
+
+
+kubectl apply -f egress-external-policy.yaml
+
+Test External Egress:
+Test connecting to the allowed external IP (8.8.8.8 on port 443):
+
+
+Test connecting to a blocked external IP (e.g., Cloudflare's 1.1.1.1 on port 443):
+
+
+kubectl exec -it frontend -n secure-lab -- nc -zvw2 1.1.1.1 443
+
+(Should time out / fail)
+
+
+Part 2: Cross-Namespace Egress
+Sometimes you want pods in one namespace to communicate with services in another namespace (for example, a logging agent or metrics collector).
+
+To do this, you use a namespaceSelector combined with a podSelector in your Egress policy.
+
+
+Create a separate namespace for logging:
+
+kubectl create namespace logging
+
+Deploy a log collector pod in the logging namespace: 
+
+kubectl run log-collector --namespace=logging --image=nicolaka/netshoot --command -- sleep infinity
+
+Apply an Egress Policy allowing backend to reach the logging namespace:
+Save this as egress-namespace-policy.yaml:
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-backend-to-logging-namespace
+  namespace: secure-lab
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    # Target the specific namespace by label
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: logging
+    ports:
+    - protocol: TCP
+      port: 8080
+
+
+kubectl apply -f egress-namespace-policy.yaml
+
+
+Test Cross-Namespace Egress:
+Start a listener on the log-collector pod in the logging namespace:
+
+
+kubectl exec -it log-collector -n logging -- nc -l -p 8080 &
+
+
+Now test connection from backend (in secure-lab) to log-collector (in logging):
+
+kubectl exec -it backend -n secure-lab -- nc -zvw2 log-collector.logging.svc.cluster.local 8080
+
+(Should succeed)
