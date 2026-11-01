@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-server
+  namespace: frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: frontend-server
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: frontend-server
+    spec:
+      # --- Init Container runs before app & sidecar to seed files ---
+      initContainers:
+      - name: seed-logs
+        image: busybox:latest
+        command: ['sh', '-c', 'echo "ABCDtesting from separate repo.." > /tmp/log.txt' ]
+        volumeMounts:
+        - name: shared-logs
+          mountPath: /var/logs
+      containers:
+        - name: frontend-server
+          image: devopsabi/frontend-server:01
+          volumeMounts:
+          - name: shared-logs
+            mountPath: /var/logs
+          ports:
+            - name: http
+              containerPort: 8080
+# --- Fluent Bit Sidecar Container ---
+        - name: fluent-bit-sidecar
+          image: fluent/fluent-bit:3.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+          - containerPort: 2020
+            name: http
+          resources:
+            limits:
+              cpu: 100m
+              memory: 128Mi
+            requests:
+              cpu: 25m
+              memory: 32Mi
+          volumeMounts:
+          - name: shared-logs
+            mountPath: /var/logs
+            readOnly: true
+          - name: config-volume
+            mountPath: /fluent-bit/etc/
+# Volume
+      volumes:
+        - name: shared-logs
+          emptyDir: {}
+        - name: config-volume
+          configMap:
+            name: fluent-bit-sidecar-config
