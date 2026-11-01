@@ -18,7 +18,7 @@ spec:
       - name: seed-logs
         image: busybox:latest
         command: ['sh', '-c', 'echo "ABCDtesting from separate repo.." > /var/log.txt' ]
-        volumeMounts:`
+        volumeMounts:
         - name: shared-logs
           mountPath: /var/logs
       containers:
