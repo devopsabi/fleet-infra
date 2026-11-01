@@ -17,8 +17,8 @@ spec:
       initContainers:
       - name: seed-logs
         image: busybox:latest
-        command: ['sh', '-c', 'echo "ABCDtesting from separate repo.." > /tmp/log.txt' ]
-        volumeMounts:
+        command: ['sh', '-c', 'echo "ABCDtesting from separate repo.." > /var/log.txt' ]
+        volumeMounts:`
         - name: shared-logs
           mountPath: /var/logs
       containers:
