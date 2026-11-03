@@ -1,13 +1,12 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - namespace.yaml
   - ../../../base/busybox
 generatorOptions:
   disableNameSuffixHash: true
 configMapGenerator:
   - name: busybox-config
-    namespace: apps-dev
+    namespace: apps
     behavior: replace
     envs:
       - busybox.env
