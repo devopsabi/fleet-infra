@@ -5,3 +5,9 @@ resources:
   - helmrelease.yaml
 generatorOptions:
   disableNameSuffixHash: true
+configMapGenerator:
+  - name: kube-prometheus-stack-values
+    namespace: monitoring
+    behavior: create
+    files:
+      - values.yaml=values-base.yaml

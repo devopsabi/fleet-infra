@@ -3,4 +3,3 @@ kind: Kustomization
 resources:
   - kyverno-install.yaml
   - helm-charts.yaml
-  - git-repos.yaml

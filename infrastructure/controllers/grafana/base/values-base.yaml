@@ -1,0 +1,37 @@
+prometheus:
+  prometheusSpec:
+    retention: 30d
+    resources:
+      requests: { cpu: "1", memory: 4Gi }
+      limits: { cpu: "2", memory: 8Gi }
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
+    replicas: 2                     # HA pair
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+alertmanager:
+  alertmanagerSpec:
+    replicas: 3
+    storage:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3
+          resources:
+            requests:
+              storage: 5Gi
+grafana:
+  replicas: 2
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    hosts: ["grafana.dev.example.com"]

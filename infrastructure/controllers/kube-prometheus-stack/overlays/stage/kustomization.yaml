@@ -8,4 +8,9 @@ patches:
     target:
       kind: ConfigMap
       name: kube-prometheus-stack-values
-
+configMapGenerator:
+  - name: kube-prometheus-stack-values
+    namespace: monitoring
+    behavior: replace          # ← replaces the base's generated ConfigMap
+    files:
+      - values.yaml=values-patch.yaml
