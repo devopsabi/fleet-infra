@@ -3,6 +3,10 @@ kind: Kustomization
 namespace: frontend
 resources:
   - service.yaml
+  - secret.yaml
+  - sync.yaml
+  - rbac.yaml
+  - deployment.yaml
 configMapGenerator:
 - name: fluent-bit-sidecar-config
   files:
@@ -13,10 +17,3 @@ labels:
     pairs:
       owner: platform-team
       app.kubernetes.io/managed: "flux"
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-resources:
-  - secret.yaml
-  - sync.yaml
-  - rbac.yaml
-  - deployment.yaml

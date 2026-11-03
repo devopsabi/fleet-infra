@@ -6,7 +6,7 @@ metadata:
   namespace: frontend
 spec:
   interval: 5m
-  url: ssh://git@github.com:devopsabi/frontend-server.git
+  url: git@github.com:devopsabi/frontend-server.git
   ref:
     branch: main
   secretRef:
