@@ -9,6 +9,6 @@ generatorOptions:
 configMapGenerator:
   - name: grafana-values
     namespace: monitoring
-    behavior: replace          # ← replaces the base's generated ConfigMap
+    behavior: create          # ← replaces the base's generated ConfigMap
     files:
       - values.yaml=values-patch.yaml
