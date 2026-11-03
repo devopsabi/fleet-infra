@@ -3,7 +3,7 @@ kind: Kustomization
 namespace: frontend
 resources:
   - service.yaml
-  - secret.yaml
+#  - secret.yaml
   - sync.yaml
   - rbac.yaml
   - deployment.yaml
