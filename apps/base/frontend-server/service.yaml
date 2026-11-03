@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Service
-namespace: frontend
 metadata:
+  namespace: frontend
   name: frontend-server
   labels:
     app.kubernetes.io/name: frontend-server

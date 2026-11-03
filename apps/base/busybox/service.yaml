@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Service
-namespace: apps-dev
 metadata:
+  namespace: apps-dev
   name: busybox
   labels:
     app.kubernetes.io/name: busybox
