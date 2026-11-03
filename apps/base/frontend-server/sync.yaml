@@ -19,7 +19,7 @@ metadata:
   namespace: frontend
 spec:
   interval: 10m
-  path: ../../overlays/dev/frontend-server/
+  path: ../../overlays/dev/frontend-server
   prune: true
   wait: true
   timeout: 3m
