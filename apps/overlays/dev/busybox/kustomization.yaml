@@ -6,7 +6,7 @@ generatorOptions:
   disableNameSuffixHash: true
 configMapGenerator:
   - name: busybox-config
-    namespace: apps
+    namespace: apps-dev
     behavior: create
     envs:
       - busybox.env
