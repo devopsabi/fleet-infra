@@ -29,7 +29,3 @@ spec:
   releaseName: external-secrets
   targetNamespace: external-secrets
   storageNamespace: external-secrets
-  valuesFrom:
-    - kind: ConfigMap
-      name: external-secrets-values
-      valuesKey: values.yaml
