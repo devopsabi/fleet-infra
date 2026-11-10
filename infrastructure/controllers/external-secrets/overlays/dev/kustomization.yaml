@@ -4,8 +4,3 @@ kind: Kustomization
 namespace: external-secrets
 resources:
   - ../../base
-patches:
-  - path: release-patch.yaml
-    target:
-      kind: HelmRelease
-      name: external-secrets
