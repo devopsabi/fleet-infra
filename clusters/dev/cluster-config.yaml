@@ -49,6 +49,12 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
+# --- This block is mandatory for Flux to decrypt SOPS files ---
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+  targetNamespace: external-secrets
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
@@ -68,20 +74,3 @@ spec:
     kind: GitRepository
     name: flux-system
 ---
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: cluster-secrets
-  namespace: flux-system
-spec:
-  interval: 10m
-  path: ./infrastructure/controllers/external-secrets/base
-  prune: true
-  sourceRef:
-    kind: GitRepository
-    name: flux-system
-# --- Add this block so Flux knows to decrypt SOPS files ---
-  decryption:
-    provider: sops
-    secretRef:
-      name: sops-age
