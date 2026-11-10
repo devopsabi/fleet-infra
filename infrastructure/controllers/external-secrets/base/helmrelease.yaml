@@ -5,27 +5,37 @@ metadata:
   namespace: external-secrets
 spec:
   interval: 30m
+  releaseName: external-secrets
+  targetNamespace: external-secrets
   chart:
     spec:
       chart: external-secrets
-      # Pin the version — never `*` in prod
-      version: "2.12.0"
+      version: "2.12.0"            # pin an exact version, see below
       sourceRef:
         kind: HelmRepository
         name: external-secrets
-        namespace: flux-system
+        namespace: external-secrets
       interval: 12h
   install:
-    crds: CreateReplace      
+    createNamespace: false         # the namespace is created by namespace.yaml
     remediation:
       retries: 3
   upgrade:
-    crds: CreateReplace
+    cleanupOnFail: true
     remediation:
       retries: 3
-      remediateLastFailure: true
-  driftDetection:
-    mode: enabled            # prod: revert manual kubectl edits
-  releaseName: external-secrets
-  targetNamespace: external-secrets
-  storageNamespace: external-secrets
+  values:
+    installCRDs: true              # the chart installs its CRDs through this value
+    replicaCount: 1
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
+    webhook:
+      resources:
+        requests: { cpu: 25m, memory: 32Mi }
+    certController:
+      resources:
+        requests: { cpu: 25m, memory: 64Mi }
