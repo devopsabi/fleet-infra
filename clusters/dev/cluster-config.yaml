@@ -75,7 +75,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m
-  path: ./infrastructure/controllers/external-secrets/base/
+  path: ./infrastructure/controllers/external-secrets/base
   prune: true
   sourceRef:
     kind: GitRepository
