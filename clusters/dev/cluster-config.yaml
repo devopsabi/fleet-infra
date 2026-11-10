@@ -49,6 +49,11 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
+# --- Add this block so Flux knows to decrypt SOPS files ---
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
