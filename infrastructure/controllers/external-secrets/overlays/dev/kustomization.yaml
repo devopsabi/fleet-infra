@@ -4,5 +4,3 @@ kind: Kustomization
 namespace: external-secrets
 resources:
   - ../../base
-generatorOptions:
-  disableNameSuffixHash: true
