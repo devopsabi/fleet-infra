@@ -4,7 +4,7 @@ namespace: frontend
 resources:
   - namespace.yaml
   - service.yaml
-#  - secret.yaml
+  - external-secret.yaml
   - sync.yaml
   - rbac.yaml
   - deployment.yaml
